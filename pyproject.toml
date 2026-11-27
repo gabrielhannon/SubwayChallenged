@@ -1,0 +1,6 @@
+[project]
+name = "subway-analytics"
+version = "0.1.0"
+description = "Boilerplate for subway transit data analysis and mapping."
+requires-python = ">=3.10"
+dependencies = []

@@ -1,0 +1,10 @@
+# Paths are relative to the repository root.
+[feeds]
+static_gtfs = "data/raw/gtfs_static"
+gtfs_rt = "data/raw/gtfs_rt"
+
+[data]
+raw = "data/raw"
+interim = "data/interim"
+processed = "data/processed"
+external = "data/external"
