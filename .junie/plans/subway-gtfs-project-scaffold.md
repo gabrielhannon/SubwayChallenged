@@ -5,76 +5,71 @@ sessionId: session-261127-145508-wdb9
 # Requirements
 
 ### Overview & Goals
-Prepare the existing `SubwayChallenged` repository for team collaboration and connect its future EDA, optimization, and mapping work to a GitHub Projects board. The local checkout already has `origin` configured, so the plan should build on that connection rather than recreate it.
+Replace the timetable-harmonics prototype as the project's active simulation direction with a small, editable 2D station-and-track builder and train simulator. Trains travel route segments at constant speed, dwell at intervening stations, and are removed after reaching the final terminal.
 
 ### Scope
-- Document the repository layout, local data handling, and branch / pull-request workflow.
-- Add GitHub issue and pull-request templates plus lightweight continuous integration checks.
-- Create or link a GitHub Projects board to the existing repository, with simple status tracking and work-area labels.
-- Keep the existing source and data scaffold intact; do not implement GTFS processing, analysis, optimization, mapping, or add real feeds, secrets, or application dependencies.
+- Deprecate the spring-and-damper visualizer and its documentation as the active approach, while retaining them as clearly labeled historical reference.
+- Add a standard-library simulation model and a basic Tkinter 2D editor/viewer for routes, stations, and trains.
+- Keep movement rules deliberately simple: constant speed between stations, configurable dwell at intermediate stations, and train removal at the destination terminal.
+- Do not add GTFS integration, acceleration, collisions, timetables, or third-party application dependencies.
 
 # Technical Design
 
 ### Current Implementation
-The repository is a clean Git worktree on `main`; `origin` already points to `https://github.com/gabrielhannon/SubwayChallenged`. The existing scaffold contains `src/subway_analytics/` packages, `configs/transit.example.toml`, `data/` placeholders, `requirements/.gitkeep`, and a `.gitignore` that excludes local feed contents. There is no `README.md`, `.github/` directory, issue / pull-request template, or CI workflow. `src/subway_analytics/GTFS/GTFSImport.py` currently only imports `pandas` and `numpy`, while `pyproject.toml` declares no dependencies.
+The repository already has a `src/subway_analytics/timetable_harmonics/` spring-and-damper model and Tkinter visualizer, plus `docs/timetable-harmonics.md` and unit tests. That model does not represent station routes or terminal service. The existing project otherwise remains a lightweight Python scaffold with no GUI dependencies declared.
 
 ### Key Decisions
-- Retain the existing GitHub remote; do not recreate the repository, alter its remote URL, or push data as part of the plan.
-- Keep repository guidance and collaboration metadata in `README.md` and `.github/`; use GitHub Issues and pull requests as the trackable work items.
-- Link a GitHub Projects board to the existing repository. Use a small status flow (`Backlog`, `Ready`, `In progress`, `Done`) and labels for `eda`, `optimization`, `mapping`, and `infrastructure` so the board reflects the current package boundaries.
-- Make CI limited to Python syntax compilation and TOML parsing. Do not install or import application code until its dependencies and packaging configuration are defined.
-- Keep data files and credentials out of GitHub; preserve the current `.gitignore` behavior and use only example paths.
+- Build the simulation as plain Python dataclasses and methods, independent from Tkinter, so route movement can be unit-tested and edited directly.
+- Represent each route as an ordered list of stations with 2D coordinates. Trains interpolate along straight segments at a fixed configured speed, dwell only at nonterminal stations, and leave the active simulation when they reach the final station.
+- Use Tkinter only as a thin local editor/viewer: click to add stations to a route, finish a route, choose a route and service parameters, dispatch trains, and run/pause/reset the clock.
+- Keep the old harmonics code but label its package and documentation deprecated; do not use it as a dependency for the new simulator.
+- Use only standard-library dependencies; keep GTFS and advanced operations behavior out of scope.
 
 ```mermaid
 graph LR
-  D[Developers] --> R[GitHub repository]
-  R --> A[GitHub Actions]
-  R --> I[Issues and pull requests]
-  I --> P[GitHub Projects board]
+  B[2D route builder] --> S[Station and route model]
+  S --> T[Train movement and dwell]
+  T --> V[2D Tkinter view]
 ```
 
 ### File Structure
-- `README.md` — repository purpose, current directory map, safe data-handling guidance, existing remote, and branch / pull-request workflow; include the Projects board link after it is created.
-- `.github/ISSUE_TEMPLATE/` — structured bug and work-request forms with work-area labels.
-- `.github/PULL_REQUEST_TEMPLATE.md` — concise change summary and validation checklist.
-- `.github/workflows/ci.yml` — pull-request and `main` checks for syntax and TOML validity, without installing application dependencies.
-- GitHub-hosted Projects board — linked to `gabrielhannon/SubwayChallenged`; this is configured on GitHub rather than stored as a repository file.
-- Existing `pyproject.toml`, package stubs, configuration, data placeholders, and `.gitignore` remain unchanged unless CI validation exposes a directly necessary configuration issue.
+- `src/subway_analytics/track_simulator/` — new independent route, station, train, and simulation model plus Tkinter visualizer.
+- `tests/` — deterministic tests for route building, constant-speed segment movement, station dwell, and terminal removal.
+- `docs/timetable-harmonics.md` and the old package — retain with a clear deprecated notice, pointing to the replacement.
+- `README.md` — describe how to run and use the new simulator and identify the old harmonics prototype as deprecated.
+- Existing GTFS/config/data scaffolding and `.gitignore` remain unchanged.
 
 # Testing
 
 ### Validation Approach
-- Confirm the GitHub Actions workflow runs for pull requests and pushes to `main`, and passes its syntax and TOML checks on the current scaffold.
-- Verify the issue forms and pull-request template are valid GitHub metadata and point contributors toward the correct work areas.
-- Confirm real or generated data remains ignored and the committed `.gitkeep` files remain trackable.
-- Verify the Projects board is linked to `gabrielhannon/SubwayChallenged`, the documented board URL resolves, and its status flow and labels are available.
+- Unit-test station and route validation, fixed-speed travel, intermediate station dwell, and removal at the final terminal.
+- Run the existing test suite and compile the new Python modules.
+- Smoke-check the Tkinter launch path where a display is available; keep model tests independent from display availability.
 
 ### Constraints
-- Do not run application imports or package-install tests in CI while `pandas` and `numpy` are undeclared and the GTFS file has no implementation to validate.
+- No separate server/backend or external GUI/physics framework.
+- No acceleration, braking curves, collisions, bidirectional dispatch, schedules, or GTFS integration in this MVP.
 
 # Delivery Steps
 
-### ✓ Step 1: Add repository onboarding and contribution guidance
-`README.md` explains what the scaffold contains and how contributors should work with the existing GitHub repository.
-- Document the current `src/`, `configs/`, `data/`, and `requirements/` layout and clarify that the EDA, optimization, and mapping packages are placeholders.
-- Explain that actual feeds, generated datasets, and secrets must stay out of version control; retain the existing `.gitignore` policy.
-- Describe a basic branch, commit, push, and pull-request workflow using the already configured `origin` remote.
+### ✓ Step 1: Inspect and deprecate the harmonics prototype
+The former spring-and-damper interface is clearly marked as a retired experiment rather than the active train simulation.
+- Inspect package exports, README entries, documentation, and tests referencing `timetable_harmonics`.
+- Add deprecation notices that point users to the new route simulator; do not delete the historical model.
 
-### * Step 2: Add GitHub issue and pull-request conventions
-The repository contains structured issue forms and a pull-request checklist aligned with its work areas.
-- Create repository labels for EDA, optimization, mapping, and infrastructure before referencing them in issue forms.
-- Add bug-report and work-request forms under `.github/ISSUE_TEMPLATE/` that apply the matching work-area labels.
-- Add `.github/PULL_REQUEST_TEMPLATE.md` with a change summary, validation notes, and a reminder not to include feed data or secrets.
-- Keep templates focused on planning and scaffold contributions; do not require application behavior that does not exist yet.
+### ✓ Step 2: Implement route and train simulation model
+The display-independent model supports 2D ordered routes and predictable train movement.
+- Add station, route, and train state with validation for route construction and service parameters.
+- Advance trains at constant speed between stations, dwell at intermediate stations, and remove trains at the route's final terminal.
+- Cover model behavior and edge cases with unit tests.
 
-### Stage 3: Link a GitHub Projects board to the repository
-A GitHub Projects board tracks issues and pull requests for the subway analytics work areas.
-- Create or link a board for `gabrielhannon/SubwayChallenged` using the GitHub account's available permissions.
-- Configure `Backlog`, `Ready`, `In progress`, and `Done` statuses, with board views or filters based on the repository's work-area labels.
-- Add existing relevant issues without inventing implementation tasks, and document the resulting board URL in `README.md`.
+### ✓ Step 3: Add the minimal 2D track builder and visualizer
+Contributors can build a route, dispatch trains, and observe their movement in a local window.
+- Create/finish a route by placing stations on a 2D canvas; support multiple separate routes.
+- Add train dispatch controls for route, speed, and dwell, plus run, pause, step, and reset controls.
+- Render station markers, route segments, active trains, and labels without moving simulation logic into the UI.
 
-### Stage 4: Add lightweight GitHub Actions validation
-Pull requests and pushes to `main` receive basic automated checks without pretending the application is ready to build or run.
-- Add `.github/workflows/ci.yml` to run on pull requests and pushes to `main` with a supported Python version.
-- Check Python syntax compilation and parse `pyproject.toml` plus `configs/transit.example.toml` using standard-library tooling.
-- Confirm the workflow does not download, expose, or upload transit data and does not import the undeclared application dependencies.
+### ✓ Step 4: Document and verify the replacement
+README instructions explain the new MVP and its deliberately limited behavior.
+- Document the launch command, route-building workflow, movement assumptions, and limitations.
+- Run the unit suite, syntax compilation, and a GUI smoke check if the environment supports a display.
