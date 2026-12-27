@@ -12,6 +12,7 @@ Boilerplate for exploratory data analysis, optimization modeling, and mapping of
 | `src/subway_analytics/track_simulator/` | Editable 2D station-route model and Tkinter track builder. |
 | `src/subway_analytics/timetable_harmonics/` | Deprecated one-dimensional spring-and-damper experiment retained as historical reference. |
 | `configs/transit.example.toml` | Example, repository-relative paths for static GTFS, GTFS-Realtime, and data directories. |
+| `configs/timetable.example.json` | Example schedule for the track simulator's sample network. |
 | `data/raw/gtfs_static/` | Local static GTFS feeds. |
 | `data/raw/gtfs_rt/` | Local GTFS-Realtime data. |
 | `data/interim/` | Intermediate local data. |
@@ -34,7 +35,7 @@ PYTHONPATH=src python3 -m subway_analytics.track_simulator.visualizer
 
 On Windows PowerShell, set `$env:PYTHONPATH = "src"` and run `python -m subway_analytics.track_simulator.visualizer`.
 
-Click **New route**, place at least two stations on the map in travel order, then click **Finish route**; the first and last stations are terminals. Select a route, set train speed and intermediate-station dwell time, and click **Dispatch train**. **Run**, **Pause**, and **Step** advance the simulation; **Reset trains** returns dispatched trains to their origins, and **Clear trains** removes services while preserving routes. **Add sample route** offers a ready-made line to try. The canvas scale is 10 pixels per metre. See [`docs/track-simulator.md`](docs/track-simulator.md) for movement semantics and limitations.
+Build in order using the editor modes: **1. Stations** adds stations snapped to a 40-pixel (400-metre) grid; the schematic uses 0.1 pixels per metre. **2. Tracks** connects station pairs with two tracks, one in each direction; **3. Route order** lets you select connected stations in travel order before clicking **Finish route**. Use **Erase** to remove a station or track pair (dependent routes and services are cleared automatically), or **Clear selected route** to remove a route while keeping its stations and tracks. Then select a route, choose **forward** or **reverse**, set maximum speed, acceleration, braking, and dwell, and click **Dispatch train**. Or set a dispatch interval and **Start frequency queue** to send trains repeatedly from the selected terminal; **Stop all queues** cancels future departures. **Run**, **Pause**, and **Step** advance the simulation; **Reset trains** resets trains and active queues, and **Clear trains** removes services while preserving the network. To evaluate schedules, click **Add sample network** for two approaches sharing a trunk and splitting into two exits, load `configs/timetable.example.json`, choose permissive or protected policy, and click **Run timetable**; adapt its route and station names for your own map. The guide explains the directed blocks, shared station capacity, dispatch timing, and current lack of direction-specific platforms. See [`docs/track-simulator.md`](docs/track-simulator.md) for the JSON format, report meaning, units, movement semantics, queue behavior, and limitations.
 
 The earlier spring-and-damper experiment is retained but deprecated. Its old launch instructions remain in [`docs/timetable-harmonics.md`](docs/timetable-harmonics.md); it does not model routes or stations.
 
